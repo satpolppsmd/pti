@@ -195,7 +195,7 @@ details.lain[open]>summary::after{content:" −"}
 /* login */
 .login{min-height:100vh;display:flex;flex-direction:column;background:var(--pita);color:#fff}
 .login .hd{padding:48px 24px 28px;text-align:center}
-.login .hd img{height:96px}
+.login .hd img{height:96px;width:auto;align-self:center;object-fit:contain}
 .login .hd h1{font-size:26px;letter-spacing:.14em;margin-top:14px}
 .login .hd p{color:#a9bcc6;font-size:14px;margin-top:4px}
 .login form{flex:1;background:var(--kertas);color:var(--tinta);border-top:4px solid var(--langit);padding:24px 20px;display:grid;gap:12px;align-content:start}
@@ -222,6 +222,7 @@ details.lain[open]>summary::after{content:" −"}
   .toast{bottom:28px}
   .login{flex-direction:row}
   .login .hd{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .login .hd img{height:150px}
   .login form{flex:1;border-top:0;border-left:4px solid var(--langit);align-content:center}
 }
 .cols>div+div{margin-top:16px}
@@ -234,7 +235,7 @@ details.lain[open]>summary::after{content:" −"}
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbwLBtYlIy8oULYHoU-EOsgFLB3vyesAEZDhMycwrD_rvxldFokyIihBdQI4xXBD7ZovXw/exec';
-const VERSI = '20261203-bf33536';
+const VERSI = '20261203-8cd11ff';
 const LOGO_BAWAAN = 'logo-pti.png';
 
 /* ---------- pembantu ---------- */

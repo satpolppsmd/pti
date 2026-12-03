@@ -1,6 +1,6 @@
 /* Service worker PTI: halaman & aset disimpan agar aplikasi tetap terbuka tanpa sinyal.
    Data (Apps Script) tidak disimpan di sini; aplikasi menyimpan data terakhir di localStorage. */
-const CACHE = 'pti-20261203-bf33536';
+const CACHE = 'pti-20261203-8cd11ff';
 const ASET = ['./', 'index.html', 'logo-pti.png', 'ikon-192.png', 'ikon-512.png', 'manifest.webmanifest',
   'font/jakarta-400.woff2', 'font/jakarta-600.woff2', 'font/jakarta-700.woff2', 'font/jakarta-800.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASET)).then(() => self.skipWaiting())); });
