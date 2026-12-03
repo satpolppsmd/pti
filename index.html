@@ -74,6 +74,8 @@ select.inp{appearance:auto}
 [data-tema=gelap] .btn.ghost{color:var(--dalam)}
 .btn.bahaya{background:var(--merah)}
 .btn.sm{padding:7px 12px;font-size:13px}
+.pw{position:relative}.pw .inp{padding-right:84px}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--samudra);font-weight:700;font-size:13px;padding:6px 8px}
+[data-tema=gelap] .pw button{color:var(--dalam)}
 .lnk{background:none;border:0;color:var(--samudra);font-weight:700;padding:0}
 [data-tema=gelap] .lnk{color:var(--dalam)}
 
@@ -232,7 +234,7 @@ details.lain[open]>summary::after{content:" −"}
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbwLBtYlIy8oULYHoU-EOsgFLB3vyesAEZDhMycwrD_rvxldFokyIihBdQI4xXBD7ZovXw/exec';
-const VERSI = '20261203-9d80a58';
+const VERSI = '20261203-bf33536';
 const LOGO_BAWAAN = 'logo-pti.png';
 
 /* ---------- pembantu ---------- */
@@ -317,6 +319,14 @@ function keluarLokal() {
   ['pti_token', 'pti_me', 'pti_data'].forEach(hapusLokal);
 }
 
+const pwBox = (id, ac, extra = '') => `<div class="pw"><input class="inp" id="${id}" type="password" autocomplete="${ac}" ${extra}><button type="button" data-lihat="${id}" aria-label="Tampilkan password">Lihat</button></div>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-lihat]'); if (!b) return;
+  const i = document.getElementById(b.dataset.lihat); if (!i) return;
+  const tampil = i.type === 'password'; i.type = tampil ? 'text' : 'password';
+  b.textContent = tampil ? 'Sembunyikan' : 'Lihat'; b.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+});
+
 /* ---------- toast, modal, sheet ---------- */
 let toastT;
 function toast(pesan, err) {
@@ -398,7 +408,7 @@ function tampilLogin(pesan) {
       <h2>Masuk</h2>
       ${pesan ? `<div class="peringatan">${esc(pesan)}</div>` : ''}
       <div><label class="lbl" for="lu">NIP atau username</label><input class="inp" id="lu" name="username" autocomplete="username" inputmode="text" required></div>
-      <div><label class="lbl" for="lp">Password</label><input class="inp" id="lp" name="password" type="password" autocomplete="current-password" required></div>
+      <div><label class="lbl" for="lp">Password</label>${pwBox('lp', 'current-password', 'name="password" required')}</div>
       <label class="cek"><input type="checkbox" id="lingat"> Ingat saya di perangkat ini (30 hari)</label>
       <button class="btn lg" type="submit">Masuk</button>
       <p class="xs muted">Lupa password? Hubungi Admin Utama PTI.</p>
@@ -430,9 +440,9 @@ function gantiPasswordLayar(wajib) {
     ${wajib ? '<p class="small muted mt8">Ini login pertama Anda. Ganti password awal sebelum melanjutkan.</p>' : ''}
     <form id="fPw" class="mt12" style="display:grid;gap:12px">
       <input type="text" name="username" value="${esc(S.me.username)}" autocomplete="username" hidden>
-      <div><label class="lbl" for="pl">Password lama</label><input class="inp" id="pl" type="password" autocomplete="current-password" required></div>
-      <div><label class="lbl" for="pb">Password baru</label><input class="inp" id="pb" type="password" autocomplete="new-password" required minlength="8"><p class="xs muted mt4">Minimal 8 karakter, berisi huruf dan angka.</p></div>
-      <div><label class="lbl" for="pb2">Ulangi password baru</label><input class="inp" id="pb2" type="password" autocomplete="new-password" required></div>
+      <div><label class="lbl" for="pl">Password lama</label>${pwBox('pl', 'current-password', 'required')}</div>
+      <div><label class="lbl" for="pb">Password baru</label>${pwBox('pb', 'new-password', 'required minlength="8"')}<p class="xs muted mt4">Minimal 8 karakter, berisi huruf dan angka.</p></div>
+      <div><label class="lbl" for="pb2">Ulangi password baru</label>${pwBox('pb2', 'new-password', 'required')}</div>
       <div class="aksi">${wajib ? '' : '<button type="button" class="btn ghost grow" data-tutup>Batal</button>'}<button class="btn grow" type="submit">Simpan password</button></div>
     </form>`;
   const box = modal(isi);
@@ -1195,9 +1205,9 @@ ATUR.pegawai = el => {
   let q = '', fb = bacaLokal('pti_atur_pegbid', '');
   const gambar = () => {
     const peg = S.D.pegawai.filter(p => (!fb || (fb === '_' ? !p.bidang : p.bidang === fb)) && (!q || (p.nama + ' ' + p.nip + ' ' + p.jabatan).toLowerCase().includes(q)));
-    const tanpa = S.D.pegawai.filter(p => !p.bidang).length;
+    const tanpa = S.D.pegawai.filter(p => !p.bidang && p.aktif).length;
     el.innerHTML = `<div class="row wrapr"><button class="btn sm" id="pgTambah">+ Tambah pegawai</button><button class="btn sm ghost" id="pgSalin">Salin dari Data pegawai PPUD</button></div>
-      ${tanpa ? `<div class="peringatan mt12">${tanpa} pegawai belum punya bidang sehingga tidak muncul di formulir. <button class="lnk" id="pgTanpa">Tampilkan</button></div>` : ''}
+      ${tanpa ? `<div class="peringatan mt12">${tanpa} pegawai aktif belum punya bidang sehingga tidak muncul di formulir. <button class="lnk" id="pgTanpa">Tampilkan</button></div>` : ''}
       <div class="row wrapr mt12"><input class="inp grow" id="pgCari" type="search" placeholder="Cari nama, NIP, jabatan" value="${esc(q)}" style="min-width:180px">
         <select class="inp" id="pgBid" style="width:auto"><option value="">Semua bidang</option>${(cfg().BIDANG || []).map(b => `<option value="${esc(b.id)}"${fb === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('')}<option value="_"${fb === '_' ? ' selected' : ''}>Tanpa bidang</option></select></div>
       <p class="xs muted mt8">${peg.length} dari ${S.D.pegawai.length} pegawai</p>
@@ -1228,7 +1238,7 @@ function formPegawai(p, lalu) {
     <div><label class="lbl" for="eNip">NIP</label><input class="inp" id="eNip" maxlength="30" inputmode="numeric" value="${esc(p.nip)}"></div>
     <div><label class="lbl" for="ePkt">Pangkat/golongan</label><input class="inp" id="ePkt" maxlength="60" value="${esc(p.pangkat)}"></div>
     <div><label class="lbl" for="eJab">Jabatan</label><input class="inp" id="eJab" maxlength="120" value="${esc(p.jabatan)}"></div>
-    <div><label class="lbl" for="eBid">Bidang</label><select class="inp" id="eBid"><option value="">Pilih bidang</option>${(cfg().BIDANG || []).map(b => `<option value="${esc(b.id)}"${p.bidang === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('')}</select></div>
+    <div><label class="lbl" for="eBid">Bidang</label><select class="inp" id="eBid"><option value="">Tanpa bidang (hanya untuk pegawai nonaktif)</option>${(cfg().BIDANG || []).map(b => `<option value="${esc(b.id)}"${p.bidang === b.id ? ' selected' : ''}>${esc(b.nama)}</option>`).join('')}</select></div>
     <div><label class="lbl" for="eSt">Status kepegawaian</label><select class="inp" id="eSt">${(S.D.statusPegawai || []).map(s => `<option${p.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div>
     <div><label class="lbl" for="eUrut">Urutan di daftar</label><input class="inp" id="eUrut" type="number" min="1" max="999" value="${esc(p.urutan || '')}" style="width:120px"></div>
     <label class="cek"><input type="checkbox" id="eAktif"${p.aktif ? ' checked' : ''}> Aktif (muncul di formulir)</label></div>
