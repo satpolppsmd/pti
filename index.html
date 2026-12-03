@@ -249,7 +249,7 @@ details.lain[open]>summary::after{content:" −"}
 <script>
 'use strict';
 const API = 'https://script.google.com/macros/s/AKfycbwLBtYlIy8oULYHoU-EOsgFLB3vyesAEZDhMycwrD_rvxldFokyIihBdQI4xXBD7ZovXw/exec';
-const VERSI = '20261203-5de42f8';
+const VERSI = '20261203-2b8e321';
 const LOGO_BAWAAN = 'logo-pti.png';
 
 /* ---------- pembantu ---------- */
@@ -403,7 +403,7 @@ function kerangka(aktif, isi, opsi = {}) {
     <a href="#rekap" class="${aktif === 'rekap' ? 'on' : ''}">${IC.rekap}Rekap pegawai</a>
     <a href="#bidang" class="${aktif === 'bidang' ? 'on' : ''}">${IC.bidang}Rekap bidang</a>
     <div class="grp">Penugasan</div>
-    <a href="#sp" class="${aktif === 'sp' ? 'on' : ''}">${IC.sp}Surat Perintah</a>
+    <a href="#sp" class="${aktif === 'sp' ? 'on' : ''}">${IC.sp}Daftar agenda</a>
     <a href="#agenda" class="${aktif === 'agenda' ? 'on' : ''}">${IC.agenda}Agenda</a>
     <a href="#piket" class="${aktif === 'piket' ? 'on' : ''}">${IC.piket}Jadwal piket</a>
     ${S.me && S.me.idPegawai ? `<a href="#tugas" class="${aktif === 'tugas' ? 'on' : ''}">${IC.tugas}Tugas saya</a>` : ''}
@@ -826,9 +826,9 @@ RUTE.beranda = () => {
           return js.length ? `<div class="mt12"><div class="xs muted" style="font-weight:600">Jadwal 14 hari ke depan</div>${js.map(j => `<a class="item" href="${j.kasus.startsWith('KK') ? '#kk/' : '#kasus/'}${esc(j.kasus)}" style="color:inherit;text-decoration:none"><div class="grow"><div style="font-weight:600">${esc(j.kegiatan)}</div><div class="xs muted">${fmtTgl(j.tanggal)}${j.jam ? ', ' + esc(j.jam.replace(':', '.')) : ''} · ${esc(j.kasus)}${j.dipanggil.length ? ' · ' + j.dipanggil.map(x => esc(x.nama.split(',')[0])).join(', ') : ''}</div></div></a>`).join('')}</div>` : ''; })()}</div>
       ${(() => { const ls = (S.D.sp || []).filter(x => x.selesai >= h).sort((a, b) => (a.mulai < b.mulai ? -1 : 1)).slice(0, 4);
         const ku = S.me.idPegawai ? (S.D.sp || []).filter(x => x.selesai >= h && x.petugas.some(p => p.pegawai === S.me.idPegawai)).length : 0;
-        return `<div class="card"><div class="row between"><h2>Surat Perintah hari ini &amp; mendatang</h2><a class="small" href="#agenda">Agenda</a></div>
+        return `<div class="card"><div class="row between"><h2>Agenda hari ini &amp; mendatang</h2><a class="small" href="#agenda">Agenda</a></div>
           ${ku ? `<p class="small mt8"><a href="#tugas">${ku} tugas untuk Anda</a></p>` : ''}
-          <div class="mt8">${ls.length ? ls.map(x => `<a class="item" href="#sp/${esc(x.id)}" style="color:inherit;text-decoration:none"><div class="grow"><div style="font-weight:600">${esc(x.perihal)}</div><div class="xs muted">${esc(spWaktu(x))}${x.lokasi ? ' · ' + esc(x.lokasi) : ''} · ${x.petugas.length} petugas</div></div><span class="st ${ST_SP[spStatus(x)][1]}">${ST_SP[spStatus(x)][0]}</span></a>`).join('') : '<p class="kosong">Tidak ada Surat Perintah yang berlaku.</p>'}</div></div>`; })()}
+          <div class="mt8">${ls.length ? ls.map(x => `<a class="item" href="#sp/${esc(x.id)}" style="color:inherit;text-decoration:none"><div class="grow"><div style="font-weight:600">${esc(x.perihal)}</div><div class="xs muted">${esc(spWaktu(x))}${x.lokasi ? ' · ' + esc(x.lokasi) : ''} · ${x.petugas.length} petugas</div></div><span class="st ${ST_SP[spStatus(x)][1]}">${ST_SP[spStatus(x)][0]}</span></a>`).join('') : '<p class="kosong">Tidak ada agenda.</p>'}</div></div>`; })()}
       <div class="card"><div class="row between"><h2>Pengawasan hari ini</h2><a class="small" href="#riwayat">Riwayat</a></div>
         <div class="mt8">${log.length ? log.map(w => `<a class="item" href="#pengawasan/${esc(w.id)}" style="color:inherit;text-decoration:none"><span class="time">${esc(String(w.waktuDibuat).slice(11, 16))}</span>
           <div class="grow">${esc(judulPengawasan(w))}<div class="xs muted">${esc(namaAkun(w.dibuatOleh))} · ${esc(ringkasKata(w.ringkasan || {}))}</div></div></a>`).join('')
@@ -959,10 +959,10 @@ function layarForm() {
   };
   const siap = ks ? peg.length > 0 : F.bidang && !sudah;
   const bagianKhusus = !ks ? '' : F.sesi === SESI_INS ? `
-      <label class="lbl mt12" for="fSp">Surat Perintah</label>
-      <select class="inp" id="fSp"${F.id ? ' disabled' : ''}><option value="">Tanpa SP</option>${spList.map(x => `<option value="${esc(x.id)}"${x.id === F.sp ? ' selected' : ''}>${esc(x.nomor)} · ${esc(x.perihal)}</option>`).join('')}
+      <label class="lbl mt12" for="fSp">Agenda</label>
+      <select class="inp" id="fSp"${F.id ? ' disabled' : ''}><option value="">Tanpa agenda</option>${spList.map(x => `<option value="${esc(x.id)}"${x.id === F.sp ? ' selected' : ''}>${esc(x.perihal)}${x.adaSP ? ' · SP ' + esc(x.nomor) : ''}</option>`).join('')}
         ${spPilih && !spList.includes(spPilih) ? `<option value="${esc(spPilih.id)}" selected>${esc(spPilih.nomor)} (di luar tanggal)</option>` : ''}</select>
-      ${spList.length ? '' : '<p class="xs muted mt4">Tidak ada SP yang berlaku pada tanggal ini.</p>'}
+      ${spList.length ? '' : '<p class="xs muted mt4">Tidak ada agenda pada tanggal ini.</p>'}
       <label class="lbl mt12" for="fLok">Lokasi / kegiatan${F.sp ? ' (opsional)' : ''}</label>
       <input class="inp" id="fLok" maxlength="200" value="${esc(F.lokasi || '')}" placeholder="${esc(spPilih && spPilih.lokasi ? spPilih.lokasi : 'Misalnya Alun-alun, pengamanan acara')}">` : `
       <span class="lbl mt12">Jadwal piket ${esc(fmtTgl(F.tanggal))}</span>
@@ -991,7 +991,7 @@ function layarForm() {
     <div class="row between mt8"><p class="xs muted grow">Ketuk nama untuk memberi status. Yang tidak diketuk tercatat ${F.sesi === SESI_PIKET ? 'ada di pos' : 'hadir'} dan sesuai.</p>
       ${Object.keys(F.tanda).length ? '<button class="lnk xs" id="fBersih" type="button">Hadir semua &amp; sesuai</button>' : ''}</div>
     ${peg.length ? `<div class="list mt8" id="fList">${tampil.map(baris).join('') || '<p class="kosong">Tidak ada yang cocok.</p>'}</div>`
-      : ks ? `<p class="kosong">${F.sesi === SESI_INS ? 'Pilih SP untuk memuat daftar petugasnya, atau' : 'Belum ada petugas piket di daftar.'} <button class="lnk" id="fAtur2" type="button">pilih pegawai yang diawasi</button>.</p>`
+      : ks ? `<p class="kosong">${F.sesi === SESI_INS ? 'Pilih agenda untuk memuat daftar petugasnya, atau' : 'Belum ada petugas piket di daftar.'} <button class="lnk" id="fAtur2" type="button">pilih pegawai yang diawasi</button>.</p>`
       : '<p class="kosong">Belum ada pegawai aktif di bidang ini. Admin Utama dapat menambahkannya di Pengaturan › Pegawai.</p>'}`}
   `, { tanpaNav: !!siap, setelah: siap ? `<div class="dock"><div class="in"><button class="btn lg" id="fLanjut">Periksa dan kirim</button></div></div>` : '' });
   const ulang = () => { simpanDraf(); layarForm(); };
@@ -1019,7 +1019,7 @@ function layarForm() {
   const ikatBaris = () => $$('#fList [data-p]').forEach(b => b.onclick = () => lembarPegawai(b.dataset.p));
   ikatBaris();
   if ($('#fLanjut')) $('#fLanjut').onclick = () => {
-    if (F.sesi === SESI_INS && !F.sp && !(F.lokasi || '').trim()) return toast('Pilih Surat Perintah atau isi lokasi/kegiatan.', true);
+    if (F.sesi === SESI_INS && !F.sp && !(F.lokasi || '').trim()) return toast('Pilih agenda atau isi lokasi/kegiatan.', true);
     F.langkah = 'ringkas'; simpanDraf(); layarRingkas();
   };
   if (F.sesi === SESI_PIKET && !pk) siapkanKhusus();
@@ -1164,7 +1164,7 @@ function layarRingkas() {
     <div class="list mt8">${kel[k].map(([n, d]) => `<div class="peg ${['atribut', 'disiplin'].includes(k) ? '' : k}"><div class="who"><div class="n">${esc(n)}</div><div class="j" style="white-space:normal">${esc(d)}</div></div></div>`).join('')}</div></div>` : '';
   kerangka('awasi', `<h1>Periksa sebelum kirim</h1>
     <p class="small muted">${esc(judulPengawasan({ sesi: F.sesi, bidang: F.bidang, lokasi: F.lokasi, sp: F.sp, tanggal: F.tanggal }))} · ${fmtTglPanjang(F.tanggal)}</p>
-    ${sp ? `<p class="xs muted mt4">SP ${esc(sp.nomor)} · ${esc(sp.perihal)}</p>` : ''}
+    ${sp ? `<p class="xs muted mt4">${esc(sp.perihal)}${sp.adaSP ? ' · SP ' + esc(sp.nomor) : ''}</p>` : ''}
     <div class="card mt12"><div class="row between"><div><div class="big">${tepat}<span style="font-size:18px;color:var(--abu)"> / ${peg.length}</span></div><div class="small muted mt8">${F.sesi === SESI_PIKET ? 'ada di pos' : 'hadir tepat waktu'}</div></div>
       <img src="${esc(logoSrc())}" alt="" style="height:56px"></div>
       ${F.petugas.length ? `<p class="xs muted mt8">Bersama: ${F.petugas.map(u => esc(namaAkun(u))).join(', ')}</p>` : ''}</div>
@@ -1229,7 +1229,7 @@ RUTE.pengawasan = (id) => {
   const boleh = bolehUbahPengawasan(w);
   kerangka('riwayat', `<a class="small" href="#riwayat">‹ Riwayat</a>
     <h1 class="mt8">${esc(judulPengawasan(w))}</h1>
-    ${w.sp ? (() => { const sp = (S.D.sp || []).find(x => x.id === w.sp); return sp ? `<p class="small mt4">SP <a href="#sp/${esc(sp.id)}">${esc(sp.nomor)}</a> · ${esc(sp.perihal)}</p>` : ''; })() : ''}
+    ${w.sp ? (() => { const sp = (S.D.sp || []).find(x => x.id === w.sp); return sp ? `<p class="small mt4">Agenda <a href="#sp/${esc(sp.id)}">${esc(sp.perihal)}</a>${sp.adaSP ? ' · SP ' + esc(sp.nomor) : ''}</p>` : ''; })() : ''}
     <p class="small muted">${fmtTglPanjang(w.tanggal)} · dikirim ${esc(namaAkun(w.dibuatOleh))} pukul ${esc(String(w.waktuDibuat).slice(11, 16))}${w.waktuDiubah ? ` · diubah ${esc(namaAkun(w.diubahOleh))} ${esc(String(w.waktuDiubah).slice(0, 16))}` : ''}</p>
     <div class="card mt12"><div class="big">${tepat}<span style="font-size:18px;color:var(--abu)"> / ${w.jumlah}</span></div><div class="small muted mt8">${w.sesi === SESI_PIKET ? 'ada di pos piket dan sesuai' : w.sesi === SESI_INS ? 'ada di lokasi tugas dan sesuai' : 'hadir tepat waktu dan sesuai'}</div>${w.lokasi ? `<p class="xs muted mt8">Lokasi: ${esc(w.lokasi)}</p>` : ''}
       ${(w.petugas || []).length > 1 ? `<p class="xs muted mt8">Petugas: ${w.petugas.map(u => esc(namaAkun(u))).join(', ')}</p>` : ''}
@@ -1323,7 +1323,7 @@ function detailKasus(id) {
     <h2 class="mt16">Temuan terkait</h2>
     ${tm.length ? `<div class="list mt8">${tm.map(t => `<div class="peg ${t.jenis === 'hadir' ? t.kelompok : ''}"><div class="who"><div class="n">${esc(t.label + jamTeks(t))}</div><div class="j">${fmtTgl(t.tanggal)} · ${esc(sesiNama(t.sesi))}${t.uraian ? ' · ' + esc(t.uraian) : ''}</div>${fotoThumb(t.foto)}</div></div>`).join('')}</div>`
       : `<p class="xs muted mt8">${k.temuan.length ? k.temuan.length + ' temuan berada di luar rentang data yang dimuat.' : 'Tidak ada temuan terkait.'}</p>`}
-    ${(S.D.sp || []).filter(x => x.kasus === id).length ? `<h2 class="mt16">Surat Perintah terkait</h2>${(S.D.sp || []).filter(x => x.kasus === id).map(kartuSP).join('')}` : ''}
+    ${(S.D.sp || []).filter(x => x.kasus === id).length ? `<h2 class="mt16">Agenda terkait</h2>${(S.D.sp || []).filter(x => x.kasus === id).map(kartuSP).join('')}` : ''}
     <p class="mt16"><a href="#pegawai/${esc(k.pegawai)}">Lihat rekap ${esc(k.namaPegawai)}</a></p>`);
   isiFoto($('main')); ikatJadwal(id, [k.pegawai]);
   if ($('#kPindah')) $('#kPindah').onclick = () => {
@@ -1695,24 +1695,25 @@ const spWaktu = x => (x.mulai === x.selesai ? fmtTgl(x.mulai) : fmtTgl(x.mulai) 
 const ST_SP = { berlaku: ['Berlaku', 'k'], mendatang: ['Mendatang', 'a'], selesai: ['Selesai', 'ok'] };
 function kartuSP(x) {
   const st = spStatus(x);
-  return `<a class="kasus" href="#sp/${esc(x.id)}" style="text-decoration:none"><div class="row between"><div class="grow"><div style="font-weight:700">${esc(x.perihal)}</div><div class="xs muted">${esc(x.nomor)} · ${esc(jenisSP(x.jenis).label)}</div></div><span class="st ${ST_SP[st][1]}">${ST_SP[st][0]}</span></div>
-    <div class="small mt8">${esc(spWaktu(x))}${x.lokasi ? ' · ' + esc(x.lokasi) : ''}</div><div class="xs muted mt4">${x.petugas.length} petugas: ${x.petugas.slice(0, 4).map(p => esc(p.nama.split(',')[0])).join(', ')}${x.petugas.length > 4 ? ', …' : ''}</div></a>`;
+  return `<a class="kasus" href="#sp/${esc(x.id)}" style="text-decoration:none"><div class="row between"><div class="grow"><div style="font-weight:700">${esc(x.perihal)}</div><div class="xs muted">${esc(jenisSP(x.jenis).label)}${x.adaSP ? ' · SP ' + esc(x.nomor) : ''}</div></div><span class="st ${ST_SP[st][1]}">${ST_SP[st][0]}</span></div>
+    <div class="small mt8">${esc(spWaktu(x))}${x.lokasi ? ' · ' + esc(x.lokasi) : ''}</div>${x.petugas.length ? `<div class="xs muted mt4">${x.petugas.length} orang: ${x.petugas.slice(0, 4).map(p => esc(p.nama.split(',')[0])).join(', ')}${x.petugas.length > 4 ? ', …' : ''}</div>` : ''}</a>`;
 }
 RUTE.sp = (id) => {
   if (id) return detailSP(id);
-  let tab = bacaLokal('pti_sp_tab', 'aktif'), q = '';
+  let tab = bacaLokal('pti_sp_tab', 'aktif'), q = '', fsp = bacaLokal('pti_sp_ada', '');
   const gambar = () => {
     const semua = (S.D.sp || []).slice().sort((a, b) => (a.mulai < b.mulai ? 1 : -1));
-    const f = semua.filter(x => (tab === 'semua' || (tab === 'aktif' ? spStatus(x) !== 'selesai' : spStatus(x) === tab)) && (!q || (x.nomor + ' ' + x.perihal + ' ' + x.lokasi + ' ' + x.petugas.map(p => p.nama).join(' ')).toLowerCase().includes(q)));
+    const f = semua.filter(x => (tab === 'semua' || (tab === 'aktif' ? spStatus(x) !== 'selesai' : spStatus(x) === tab)) && (!fsp || (fsp === 'ya') === !!x.adaSP) && (!q || (x.nomor + ' ' + x.perihal + ' ' + x.lokasi + ' ' + x.petugas.map(p => p.nama).join(' ')).toLowerCase().includes(q)));
     if (tab === 'aktif') f.sort((a, b) => (a.mulai < b.mulai ? -1 : 1));
-    $('#spIsi').innerHTML = f.map(kartuSP).join('') || '<p class="kosong">Belum ada Surat Perintah di sini.</p>';
+    $('#spIsi').innerHTML = f.map(kartuSP).join('') || '<p class="kosong">Belum ada agenda di sini.</p>';
   };
-  kerangka('sp', `<div class="row between"><h1>Surat Perintah</h1>${pengisi() ? '<a class="btn sm" href="#spform">+ Catat SP</a>' : ''}</div>
+  kerangka('sp', `<div class="row between"><h1>Daftar agenda</h1>${pengisi() ? '<a class="btn sm" href="#spform">+ Catat agenda</a>' : ''}</div>
     <div class="tabs mt12" id="spTab">${[['aktif', 'Berlaku & mendatang'], ['selesai', 'Selesai'], ['semua', 'Semua']].map(([k, l]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    <input class="inp mt12" id="spCari" type="search" placeholder="Cari nomor, perihal, lokasi, nama petugas">
+    <div class="row wrapr mt12"><input class="inp grow" id="spCari" type="search" placeholder="Cari kegiatan, nomor SP, lokasi, nama" style="min-width:180px"><select class="inp" id="spAda" style="width:auto"><option value="">Semua agenda</option><option value="ya"${fsp === 'ya' ? ' selected' : ''}>Ada SP</option><option value="tidak"${fsp === 'tidak' ? ' selected' : ''}>Tanpa SP</option></select></div>
     <div id="spIsi"></div>`);
   $$('#spTab button').forEach(b => b.onclick = () => { tab = b.dataset.t; simpanLokal('pti_sp_tab', tab); $$('#spTab button').forEach(x => x.classList.toggle('on', x === b)); gambar(); });
   $('#spCari').oninput = e => { q = e.target.value.toLowerCase(); gambar(); };
+  $('#spAda').onchange = e => { fsp = e.target.value; simpanLokal('pti_sp_ada', fsp); gambar(); };
   gambar();
 };
 async function bukaBerkasSP(x, tombol) {
@@ -1726,16 +1727,16 @@ async function bukaBerkasSP(x, tombol) {
 }
 function detailSP(id) {
   const x = (S.D.sp || []).find(s => s.id === id);
-  if (!x) { kerangka('sp', '<p class="kosong">Surat Perintah tidak ditemukan.</p><p style="text-align:center"><a href="#sp">Kembali</a></p>'); return; }
+  if (!x) { kerangka('sp', '<p class="kosong">Agenda tidak ditemukan.</p><p style="text-align:center"><a href="#sp">Kembali</a></p>'); return; }
   const j = jenisSP(x.jenis), st = spStatus(x);
   const aws = S.D.pengawasan.filter(w => w.sp === id).sort((a, b) => (a.tanggal + a.waktuDibuat < b.tanggal + b.waktuDibuat ? 1 : -1));
   const tm = S.D.temuan.filter(t => aws.some(w => w.id === t.pengawasan));
   const perPeg = {}; tm.forEach(t => { (perPeg[t.pegawai] = perPeg[t.pegawai] || []).push(t); });
   const kasus = x.kasus ? S.D.kasus.find(k => k.id === x.kasus) : null;
-  const bisaAwasi = pengisi() && j.peran !== 'pengawas' && st !== 'mendatang';
-  kerangka('sp', `<a class="small" href="#sp">‹ Surat Perintah</a>
+  const bisaAwasi = pengisi() && !['pengawas', 'lain'].includes(j.peran) && st !== 'mendatang' && x.petugas.length;
+  kerangka('sp', `<a class="small" href="#sp">‹ Daftar agenda</a>
     <div class="row between mt8"><h1>${esc(x.perihal)}</h1><span class="st ${ST_SP[st][1]}">${ST_SP[st][0]}</span></div>
-    <p class="small muted">${esc(x.nomor)} · ${fmtTgl(x.tanggal)} · ${esc(j.label)}</p>
+    <p class="small muted">${esc(j.label)}${x.adaSP ? ` · SP ${esc(x.nomor)} tanggal ${fmtTgl(x.tanggal)}` : ' · tanpa Surat Perintah'}</p>
     <div class="card mt12" style="display:grid;gap:8px">
       <div><span class="xs muted">Pelaksanaan</span><div>${esc(spWaktu(x))}</div></div>
       ${x.lokasi ? `<div><span class="xs muted">Lokasi</span><div>${esc(x.lokasi)}</div></div>` : ''}
@@ -1743,16 +1744,16 @@ function detailSP(id) {
       ${x.ttdNama ? `<div><span class="xs muted">Penandatangan</span><div>${esc(x.ttdNama)}${x.ttdJabatan ? ' · ' + esc(x.ttdJabatan) : ''}</div></div>` : ''}
       ${kasus ? `<div><span class="xs muted">Kasus terkait</span><div><a href="#kasus/${esc(kasus.id)}">${esc(kasus.id)}</a> · ${esc(kasus.namaPegawai)}</div></div>` : ''}
       ${x.catatan ? `<div><span class="xs muted">Catatan</span><div class="small" style="white-space:pre-wrap">${esc(x.catatan)}</div></div>` : ''}
-      ${x.adaBerkas ? `<div><button class="btn sm ghost" id="spPdf">Buka berkas SP (${esc(x.namaBerkas || 'PDF')})</button></div>` : '<div class="xs muted">Belum ada berkas SP.</div>'}
+      ${x.adaSP ? (x.adaBerkas ? `<div><button class="btn sm ghost" id="spPdf">Buka berkas SP (${esc(x.namaBerkas || 'PDF')})</button></div>` : '<div class="xs muted">Belum ada berkas SP.</div>') : ''}
     </div>
     ${bisaAwasi ? `<button class="btn lg mt12" id="spAwasi">Awasi pelaksanaan</button>` : ''}
-    <h2 class="mt16">Petugas (${x.petugas.length})</h2>
+    ${x.petugas.length ? `<h2 class="mt16">${j.peran === 'lain' ? 'Peserta' : 'Petugas'} (${x.petugas.length})</h2>` : ''}
     <div class="list mt8">${x.petugas.map(p => { const ts = perPeg[p.pegawai] || [];
       return `<a class="peg" href="#pegawai/${esc(p.pegawai)}" style="text-decoration:none"><span class="who"><span class="n" style="display:block">${esc(p.nama)}</span><span class="j" style="display:block">${esc(bidangNama(p.bidang))}${p.tugas ? ' · ' + esc(p.tugas) : ''}</span></span>${ts.length ? `<span class="st a">${ts.length} temuan</span>` : ''}</a>`; }).join('')}</div>
     <h2 class="mt16">Pengawasan (${aws.length})</h2>
     ${aws.length ? `<div class="list mt8">${aws.map(w => { const r = w.ringkasan || {}, n = Object.values(r).reduce((a, b) => a + b, 0);
       return `<a class="peg" href="#pengawasan/${esc(w.id)}" style="text-decoration:none"><span class="who"><span class="n" style="display:block">${fmtTgl(w.tanggal)} · ${esc(String(w.waktuDibuat).slice(11, 16))}</span><span class="j" style="display:block">${esc(namaAkun(w.dibuatOleh))} · ${w.jumlah} diawasi${w.lokasi ? ' · ' + esc(w.lokasi) : ''}</span></span>${n ? `<span class="st a">${n} temuan</span>` : '<span class="ok">Sesuai</span>'}</a>`; }).join('')}</div>`
-      : `<p class="xs muted mt8">${j.peran === 'pengawas' ? 'SP ini untuk tugas PTI; hasilnya dicatat lewat pengawasan biasa atau insidental.' : 'Belum ada pengawasan atas SP ini.'}</p>`}
+      : `<p class="xs muted mt8">${j.peran === 'pengawas' ? 'Agenda ini tugas PTI; hasilnya dicatat lewat pengawasan biasa atau insidental.' : 'Belum ada pengawasan atas agenda ini.'}</p>`}
     ${pengisi() ? `<div class="row mt24"><button class="btn ghost grow" id="spHapus">Hapus</button><a class="btn grow" href="#spform/${esc(x.id)}" style="text-align:center;text-decoration:none;flex:2">Ubah</a></div>` : ''}`);
   if ($('#spPdf')) $('#spPdf').onclick = () => bukaBerkasSP(x, $('#spPdf'));
   if ($('#spAwasi')) $('#spAwasi').onclick = () => {
@@ -1762,41 +1763,45 @@ function detailSP(id) {
     ke('#awasi');
   };
   if ($('#spHapus')) $('#spHapus').onclick = async () => {
-    if (!(await konfirmasi('Hapus Surat Perintah ini?', 'SP ' + esc(x.nomor) + ' tidak lagi tampil di daftar dan agenda.', 'Hapus', true))) return;
-    await jalankan($('#spHapus'), async () => { await api('spHapus', { id }); await muatData(); toast('SP dihapus.'); ke('#sp'); });
+    if (!(await konfirmasi('Hapus agenda ini?', esc(x.perihal) + ' tidak lagi tampil di daftar dan kalender.', 'Hapus', true))) return;
+    await jalankan($('#spHapus'), async () => { await api('spHapus', { id }); await muatData(); toast('Agenda dihapus.'); ke('#sp'); });
   };
 }
 RUTE.spform = (id) => {
   if (!pengisi()) return ke('#sp');
   const C = cfg(), SC = C.SPCFG || { jenis: [] };
-  const x = id ? JSON.parse(JSON.stringify((S.D.sp || []).find(s => s.id === id) || {})) : { jenis: (SC.jenis.find(j => j.aktif !== false) || {}).id, tanggal: hariIni(), mulai: hariIni(), selesai: hariIni(), petugas: [], ttdNama: SC.ttdNama, ttdJabatan: SC.ttdJabatan };
+  const tglAwal = /^\d{4}-\d{2}-\d{2}$/.test(bacaLokal('pti_agenda_baru', '')) ? bacaLokal('pti_agenda_baru', '') : hariIni(); simpanLokal('pti_agenda_baru', '');
+  const x = id ? JSON.parse(JSON.stringify((S.D.sp || []).find(s => s.id === id) || {})) : { jenis: (SC.jenis.find(j => j.aktif !== false) || {}).id, tanggal: hariIni(), mulai: tglAwal, selesai: tglAwal, petugas: [], ttdNama: SC.ttdNama, ttdJabatan: SC.ttdJabatan, adaSP: false };
   if (id && !x.id) return ke('#sp');
   let petugas = (x.petugas || []).map(p => ({ pegawai: p.pegawai, tugas: p.tugas || '' })), berkas = null, hapusBerkas = false;
   const kasusBuka = S.D.kasus.filter(k => k.status !== 'Selesai' || k.id === x.kasus);
-  kerangka('sp', `<a class="small" href="${id ? '#sp/' + esc(id) : '#sp'}">‹ Batal</a><h1 class="mt8">${id ? 'Ubah Surat Perintah' : 'Catat Surat Perintah'}</h1>
+  kerangka('sp', `<a class="small" href="${id ? '#sp/' + esc(id) : '#agenda'}">‹ Batal</a><h1 class="mt8">${id ? 'Ubah agenda' : 'Catat agenda'}</h1>
     <form id="spF" class="mt12" style="display:grid;gap:12px">
-      <div><label class="lbl" for="sJenis">Jenis</label><select class="inp" id="sJenis">${SC.jenis.filter(j => j.aktif !== false || j.id === x.jenis).map(j => `<option value="${esc(j.id)}"${j.id === x.jenis ? ' selected' : ''}>${esc(j.label)}</option>`).join('')}</select></div>
-      <div class="row wrapr"><div class="grow" style="min-width:200px"><label class="lbl" for="sNomor">Nomor SP</label><input class="inp" id="sNomor" maxlength="80" value="${esc(x.nomor)}" required></div>
-        <div><label class="lbl" for="sTgl">Tanggal SP</label><input class="inp" type="date" id="sTgl" value="${esc(x.tanggal)}" required></div></div>
-      <div><label class="lbl" for="sPerihal">Perihal / untuk</label><input class="inp" id="sPerihal" maxlength="300" value="${esc(x.perihal)}" required placeholder="Misalnya pengamanan kegiatan HUT Kabupaten"></div>
-      <div><label class="lbl" for="sDasar">Dasar</label><textarea class="inp" id="sDasar" rows="3" maxlength="2000" placeholder="Opsional">${esc(x.dasar)}</textarea></div>
+      <div><label class="lbl" for="sPerihal">Nama kegiatan</label><input class="inp" id="sPerihal" maxlength="300" value="${esc(x.perihal)}" required placeholder="Misalnya Rapat koordinasi PTI, Pengamanan HUT Kabupaten"></div>
+      <div><label class="lbl" for="sJenis">Jenis agenda</label><select class="inp" id="sJenis">${SC.jenis.filter(j => j.aktif !== false || j.id === x.jenis).map(j => `<option value="${esc(j.id)}"${j.id === x.jenis ? ' selected' : ''}>${esc(j.label)}</option>`).join('')}</select><p class="xs muted mt4" id="sJenisKet"></p></div>
       <div class="row wrapr"><div><label class="lbl" for="sMulai">Mulai</label><input class="inp" type="date" id="sMulai" value="${esc(x.mulai)}" required></div>
         <div><label class="lbl" for="sSelesai">Selesai</label><input class="inp" type="date" id="sSelesai" value="${esc(x.selesai)}"></div>
         <div><label class="lbl" for="sJm">Jam mulai</label><input class="inp" type="time" id="sJm" value="${esc(x.jamMulai)}"></div>
         <div><label class="lbl" for="sJs">Jam selesai</label><input class="inp" type="time" id="sJs" value="${esc(x.jamSelesai)}"></div></div>
       <div><label class="lbl" for="sLok">Lokasi</label><input class="inp" id="sLok" maxlength="200" value="${esc(x.lokasi)}"></div>
-      <div><div class="row between"><span class="lbl" style="margin:0">Petugas yang tercantum</span><button type="button" class="btn sm ghost" id="sPilih">Pilih petugas</button></div><div id="sPet" class="mt8"></div></div>
-      <div class="row wrapr"><div class="grow" style="min-width:200px"><label class="lbl" for="sTtd">Penandatangan</label><input class="inp" id="sTtd" maxlength="120" value="${esc(x.ttdNama)}"></div>
-        <div class="grow" style="min-width:200px"><label class="lbl" for="sTtdJ">Jabatan penandatangan</label><input class="inp" id="sTtdJ" maxlength="160" value="${esc(x.ttdJabatan)}"></div></div>
+      <div><div class="row between"><span class="lbl" style="margin:0" id="sPetL">Petugas / peserta</span><button type="button" class="btn sm ghost" id="sPilih">Pilih pegawai</button></div><div id="sPet" class="mt8"></div></div>
+      <label class="cek"><input type="checkbox" id="sAdaSP"${x.adaSP ? ' checked' : ''}> Ada Surat Perintah</label>
+      <fieldset class="card" id="sSPW" style="display:grid;gap:12px;border:1px solid var(--garis)"${x.adaSP ? '' : ' hidden'}><legend class="lbl" style="padding:0 6px">Surat Perintah</legend>
+        <div class="row wrapr"><div class="grow" style="min-width:200px"><label class="lbl" for="sNomor">Nomor SP</label><input class="inp" id="sNomor" maxlength="80" value="${esc(x.nomor)}"></div>
+          <div><label class="lbl" for="sTgl">Tanggal SP</label><input class="inp" type="date" id="sTgl" value="${esc(x.tanggal)}"></div></div>
+        <div><label class="lbl" for="sDasar">Dasar</label><textarea class="inp" id="sDasar" rows="3" maxlength="2000" placeholder="Opsional">${esc(x.dasar)}</textarea></div>
+        <div class="row wrapr"><div class="grow" style="min-width:200px"><label class="lbl" for="sTtd">Penandatangan</label><input class="inp" id="sTtd" maxlength="120" value="${esc(x.ttdNama)}"></div>
+          <div class="grow" style="min-width:200px"><label class="lbl" for="sTtdJ">Jabatan penandatangan</label><input class="inp" id="sTtdJ" maxlength="160" value="${esc(x.ttdJabatan)}"></div></div>
+        <div><span class="lbl">Berkas SP (PDF/JPG/PNG, maks. 8 MB)</span><div id="sBerkas" class="row wrapr"></div></div>
+      </fieldset>
       <div id="sKasusW"><label class="lbl" for="sKasus">Kasus terkait</label><select class="inp" id="sKasus"><option value="">—</option>${kasusBuka.map(k => `<option value="${esc(k.id)}"${k.id === x.kasus ? ' selected' : ''}>${esc(k.id)} · ${esc(k.namaPegawai)}</option>`).join('')}</select></div>
-      <div><span class="lbl">Berkas SP (PDF/JPG/PNG, maks. 8 MB)</span><div id="sBerkas" class="row wrapr"></div></div>
       <div><label class="lbl" for="sCat">Catatan</label><textarea class="inp" id="sCat" rows="2" maxlength="1000" placeholder="Opsional">${esc(x.catatan)}</textarea></div>
-      <button class="btn lg" type="submit">${id ? 'Simpan perubahan' : 'Simpan SP'}</button>
+      <button class="btn lg" type="submit">${id ? 'Simpan perubahan' : 'Simpan agenda'}</button>
     </form>`);
   const gambarPet = () => {
     $('#sPet').innerHTML = petugas.length ? `<div class="list">${petugas.map((p, i) => { const g = pegawaiById(p.pegawai) || { nama: (x.petugas.find(y => y.pegawai === p.pegawai) || {}).nama || p.pegawai };
       return `<div class="peg" style="display:grid;grid-template-columns:1fr auto;gap:8px"><div class="who"><div class="n">${esc(g.nama)}</div><div class="j">${esc(bidangNama(g.bidang))}</div></div>
-        <button type="button" class="btn sm ghost" data-buang="${i}" aria-label="Hapus ${esc(g.nama)}">×</button><input class="inp" data-tugas="${i}" placeholder="Tugas (opsional), misalnya Danru" value="${esc(p.tugas)}" maxlength="120" style="grid-column:1/-1"></div>`; }).join('')}</div>` : '<p class="xs muted">Belum ada petugas.</p>';
+        <button type="button" class="btn sm ghost" data-buang="${i}" aria-label="Hapus ${esc(g.nama)}">×</button><input class="inp" data-tugas="${i}" placeholder="Tugas (opsional), misalnya Danru" value="${esc(p.tugas)}" maxlength="120" style="grid-column:1/-1"></div>`; }).join('')}</div>` : '<p class="xs muted">Belum ada nama yang dicantumkan.</p>';
     $$('[data-tugas]').forEach(i => i.oninput = () => { petugas[+i.dataset.tugas].tugas = i.value; });
     $$('[data-buang]').forEach(b => b.onclick = () => { petugas.splice(+b.dataset.buang, 1); gambarPet(); });
   };
@@ -1811,21 +1816,23 @@ RUTE.spform = (id) => {
     };
     if ($('#sBuangF')) $('#sBuangF').onclick = () => { berkas = null; hapusBerkas = true; gambarBerkas(); };
   };
-  const aturKasus = () => { $('#sKasusW').hidden = jenisSP($('#sJenis').value).peran !== 'tindak'; };
+  const KET_PERAN = { pengawas: 'Nama yang dicantumkan = petugas PTI yang ditugaskan.', diawasi: 'Nama yang dicantumkan akan diawasi lewat pengawasan Insidental (wajib diisi).', tindak: 'Bisa ditautkan ke kasus disiplin.', lain: 'Rapat, apel besar, pelatihan, dll. Peserta opsional.' };
+  const aturKasus = () => { const pr = jenisSP($('#sJenis').value).peran; $('#sKasusW').hidden = pr !== 'tindak'; $('#sJenisKet').textContent = KET_PERAN[pr] || ''; $('#sPetL').textContent = pr === 'diawasi' ? 'Petugas yang diawasi (wajib)' : pr === 'pengawas' ? 'Petugas PTI yang ditugaskan' : 'Peserta (opsional)'; };
   $('#sJenis').onchange = aturKasus; aturKasus();
+  $('#sAdaSP').onchange = () => { $('#sSPW').hidden = !$('#sAdaSP').checked; if ($('#sAdaSP').checked) $('#sNomor').focus(); };
   $('#sMulai').onchange = () => { if (!$('#sSelesai').value || $('#sSelesai').value < $('#sMulai').value) $('#sSelesai').value = $('#sMulai').value; };
-  $('#sPilih').onclick = () => pilihPegawai('Petugas yang tercantum di SP', petugas.map(p => p.pegawai), ids => { petugas = ids.map(pid => petugas.find(p => p.pegawai === pid) || { pegawai: pid, tugas: '' }); gambarPet(); });
+  $('#sPilih').onclick = () => pilihPegawai('Petugas / peserta agenda', petugas.map(p => p.pegawai), ids => { petugas = ids.map(pid => petugas.find(p => p.pegawai === pid) || { pegawai: pid, tugas: '' }); gambarPet(); });
   gambarPet(); gambarBerkas();
   $('#spF').onsubmit = ev => {
     ev.preventDefault();
     jalankan(ev.submitter, async () => {
-      const d = { id: id || undefined, jenis: $('#sJenis').value, nomor: $('#sNomor').value, tanggal: $('#sTgl').value, perihal: $('#sPerihal').value, dasar: $('#sDasar').value,
+      const d = { id: id || undefined, adaSP: $('#sAdaSP').checked, jenis: $('#sJenis').value, nomor: $('#sNomor').value, tanggal: $('#sTgl').value, perihal: $('#sPerihal').value, dasar: $('#sDasar').value,
         mulai: $('#sMulai').value, selesai: $('#sSelesai').value, jamMulai: $('#sJm').value, jamSelesai: $('#sJs').value, lokasi: $('#sLok').value, petugas,
         ttdNama: $('#sTtd').value, ttdJabatan: $('#sTtdJ').value, kasus: $('#sKasusW').hidden ? '' : $('#sKasus').value, catatan: $('#sCat').value, hapusBerkas };
       if (berkas) d.berkas = berkas;
       if (!id) d.idKirim = idAcak();
       const r = await api('spSimpan', d);
-      await muatData(); toast(id ? 'SP diperbarui.' : 'SP tersimpan.'); ke('#sp/' + r.id);
+      await muatData(); toast(id ? 'Agenda diperbarui.' : 'Agenda tersimpan.'); ke('#sp/' + r.id);
     });
   };
 };
@@ -1836,7 +1843,7 @@ RUTE.agenda = async (bln) => {
   const [y, m] = ym.split('-').map(Number), jml = new Date(y, m, 0).getDate(), dari = ym + '-01', sampai = ym + '-' + pad(jml);
   const geser = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const prev = tglStr(new Date(y, m - 2, 1)).slice(0, 7), next = tglStr(new Date(y, m, 1)).slice(0, 7);
-  const JENIS = [['sp', 'Surat Perintah'], ['kasus', 'Jadwal kasus'], ['piket', 'Piket'], ['aws', 'Pengawasan'], ['libur', 'Hari libur']];
+  const JENIS = [['sp', 'Agenda'], ['kasus', 'Jadwal kasus'], ['piket', 'Piket'], ['aws', 'Pengawasan'], ['libur', 'Hari libur']];
   const sar = bacaLokal('pti_agenda_saring', { sp: true, kasus: true, piket: true, aws: true, libur: true });
   let pilih = bacaLokal('pti_agenda_tgl', h); if (pilih.slice(0, 7) !== ym) pilih = ym === h.slice(0, 7) ? h : dari;
   kerangka('agenda', `<style>.kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}.kal .nm{font-size:11px;color:var(--abu2);text-align:center;font-weight:600}
@@ -1846,12 +1853,13 @@ RUTE.agenda = async (bln) => {
     .d-sp{background:var(--langit)}.d-kasus{background:var(--merah)}.d-piket{background:#7c5cbf}.d-aws{background:#2e9d61}.d-belum{background:transparent;border:1.5px solid #2e9d61}
     .agk{display:flex;gap:10px;flex-wrap:wrap}.agk button{display:flex;align-items:center;gap:6px}.agk button.mati{opacity:.45;text-decoration:line-through}
     .tbaws{width:100%;border-collapse:collapse;font-size:13px}.tbaws th,.tbaws td{border-bottom:1px solid var(--garis);padding:6px 4px;text-align:left}.tbaws td.c,.tbaws th.c{text-align:center}</style>
-    <div class="row between"><h1>Agenda</h1>${pengisi() ? '<a class="btn sm" href="#spform">+ Catat SP</a>' : ''}</div>
+    <div class="row between"><h1>Agenda</h1>${pengisi() ? '<button class="btn sm" id="agBaru">+ Catat agenda</button>' : ''}</div>
     <div class="agk mt8" id="agSar">${JENIS.map(([k, l]) => `<button class="chip${sar[k] === false ? ' mati' : ''}" data-k="${k}" aria-pressed="${sar[k] !== false}">${k === 'libur' ? '<i style="background:var(--merah);border-radius:2px"></i>' : `<i class="d-${k}"></i>`}${l}</button>`).join('')}</div>
     <div class="row between mt12"><a class="btn sm ghost" href="#agenda/${prev}" aria-label="Bulan sebelumnya">‹</a><h2>${BULAN[m - 1]} ${y}</h2><a class="btn sm ghost" href="#agenda/${next}" aria-label="Bulan berikutnya">›</a></div>
     <div id="agKal"><div class="memuat">Memuat…</div></div>
     <h2 class="mt16" id="agJudul"></h2><div id="agIsi"></div>`);
   $$('#agSar button').forEach(b => b.onclick = () => { sar[b.dataset.k] = sar[b.dataset.k] === false; simpanLokal('pti_agenda_saring', sar); rute(); });
+  if ($('#agBaru')) $('#agBaru').onclick = () => { simpanLokal('pti_agenda_baru', pilih >= h ? pilih : h); ke('#spform'); };
   // data bulan ini: piket & pengawasan dimuat bila perlu
   AG.piket = AG.piket || {}; AG.aws = AG.aws || {};
   const muat = [];
@@ -1889,7 +1897,7 @@ RUTE.agenda = async (bln) => {
     const blok = [];
     if (sar.libur !== false && libur[t]) blok.push(`<p class="small" style="color:var(--merah-t)"><b>Libur:</b> ${esc(libur[t])}</p>`);
     if (x.kasus.length) blok.push(`<h3 class="mt12">Jadwal kasus</h3><div class="list mt8">${x.kasus.map(j => `<a class="peg" href="${j.kasus.startsWith('KK') ? '#kk/' : '#kasus/'}${esc(j.kasus)}" style="text-decoration:none"><div class="who"><div class="n">${j.jam ? esc(j.jam.replace(':', '.')) + ' · ' : ''}${esc(j.kegiatan)}</div><div class="j" style="white-space:normal">${esc(j.kasus)}${j.tempat ? ' · ' + esc(j.tempat) : ''}${j.dipanggil.length ? ' · ' + j.dipanggil.map(p => esc(p.nama)).join(', ') : ''}</div></div><span class="chev">›</span></a>`).join('')}</div>`);
-    if (x.sp.length) blok.push(`<h3 class="mt12">Surat Perintah</h3>${x.sp.map(kartuSP).join('')}`);
+    if (x.sp.length) blok.push(`<h3 class="mt12">Agenda</h3>${x.sp.map(kartuSP).join('')}`);
     if (x.piket.length) blok.push(`<h3 class="mt12">Piket</h3><div class="list mt8">${x.piket.map(j => `<div class="peg"><div class="who"><div class="n">${esc(bidangNama(j.bidang))}${j.ket ? ' · ' + esc(j.ket) : ''}</div><div class="j" style="white-space:normal">${j.pegawai.map(id => esc((pegawaiById(id) || {}).nama || id)).join(', ')}</div></div></div>`).join('')}</div>`);
     if (sar.aws !== false && (x.sesi.length || x.aws.length)) {
       const rut = x.aws.filter(a => !khusus(a.sesi)), lain = x.aws.filter(a => khusus(a.sesi));
@@ -1928,13 +1936,13 @@ function kalenderPegawai(p, tm, ym, diawasi) {
 /* ---------- tugas saya ---------- */
 RUTE.tugas = () => {
   const idp = S.me.idPegawai;
-  if (!idp) { kerangka('tugas', `<h1>Tugas saya</h1><p class="kosong">Akun Anda belum tertaut ke Data pegawai, jadi tugas di Surat Perintah belum bisa ditampilkan. Minta Admin Utama menautkannya di Pengaturan › Pengguna.</p>`); return; }
+  if (!idp) { kerangka('tugas', `<h1>Tugas saya</h1><p class="kosong">Akun Anda belum tertaut ke Data pegawai, jadi tugas di agenda belum bisa ditampilkan. Minta Admin Utama menautkannya di Pengaturan › Pengguna.</p>`); return; }
   const ls = (S.D.sp || []).filter(x => x.petugas.some(p => p.pegawai === idp));
   const grup = k => ls.filter(x => spStatus(x) === k).sort((a, b) => (a.mulai < b.mulai ? (k === 'selesai' ? 1 : -1) : (k === 'selesai' ? -1 : 1)));
   const tugasku = x => (x.petugas.find(p => p.pegawai === idp) || {}).tugas;
   const blok = (k, judul) => { const g = grup(k); return g.length ? `<h2 class="mt16">${judul}</h2>${g.map(x => kartuSP(x).replace('</a>', tugasku(x) ? `<div class="small mt8"><b>Tugas Anda:</b> ${esc(tugasku(x))}</div></a>` : '</a>')).join('')}` : ''; };
-  kerangka('tugas', `<h1>Tugas saya</h1><p class="small muted">Surat Perintah yang mencantumkan nama Anda.</p>
-    ${blok('berlaku', 'Sedang berlangsung')}${blok('mendatang', 'Mendatang')}${blok('selesai', 'Selesai')}${ls.length ? '' : '<p class="kosong">Belum ada Surat Perintah yang mencantumkan nama Anda.</p>'}`);
+  kerangka('tugas', `<h1>Tugas saya</h1><p class="small muted">Agenda yang mencantumkan nama Anda.</p>
+    ${blok('berlaku', 'Sedang berlangsung')}${blok('mendatang', 'Mendatang')}${blok('selesai', 'Selesai')}${ls.length ? '' : '<p class="kosong">Belum ada agenda yang mencantumkan nama Anda.</p>'}`);
 };
 
 /* ---------- templat & impor Excel jadwal piket ---------- */
@@ -2061,10 +2069,10 @@ RUTE.lainnya = () => {
     <div class="list atur mt12">
       ${pengisi() ? `<a href="#riwayat"><div><div style="font-weight:600">Riwayat pengawasan</div><div class="d">Lihat, ubah, atau hapus catatan</div></div><span class="chev">›</span></a>` : ''}
       <a href="#bidang"><div><div style="font-weight:600">Rekap bidang</div><div class="d">Kehadiran per bidang per periode</div></div><span class="chev">›</span></a>
-      <a href="#sp"><div><div style="font-weight:600">Surat Perintah</div><div class="d">Sprint insidental, arsip PDF, pengawasan pelaksanaan</div></div><span class="chev">›</span></a>
-      <a href="#agenda"><div><div style="font-weight:600">Agenda</div><div class="d">Kalender Surat Perintah</div></div><span class="chev">›</span></a>
+      <a href="#agenda"><div><div style="font-weight:600">Agenda</div><div class="d">Kalender kegiatan, jadwal kasus, piket, pengawasan</div></div><span class="chev">›</span></a>
+      <a href="#sp"><div><div style="font-weight:600">Daftar agenda</div><div class="d">Kegiatan dengan atau tanpa Surat Perintah, arsip PDF SP</div></div><span class="chev">›</span></a>
       <a href="#piket"><div><div style="font-weight:600">Jadwal piket</div><div class="d">Jadwal piket semua bidang</div></div><span class="chev">›</span></a>
-      ${S.me.idPegawai ? `<a href="#tugas"><div><div style="font-weight:600">Tugas saya</div><div class="d">Surat Perintah yang mencantumkan nama Anda</div></div><span class="chev">›</span></a>` : ''}
+      ${S.me.idPegawai ? `<a href="#tugas"><div><div style="font-weight:600">Tugas saya</div><div class="d">Agenda yang mencantumkan nama Anda</div></div><span class="chev">›</span></a>` : ''}
       ${utama() ? `<a href="#atur"><div><div style="font-weight:600">Pengaturan</div><div class="d">Pegawai, sesi, daftar pelanggaran, akun, dan lainnya</div></div><span class="chev">›</span></a>` : ''}
     </div>`);
 };
@@ -2074,7 +2082,7 @@ const TAB_ATUR = [
   ['tampilan', 'Tampilan', 'Nama aplikasi, logo, warna, tema'], ['pegawai', 'Pegawai', 'Data pegawai, salin dari PPUD'], ['bidang', 'Bidang', 'Daftar bidang dan kata kunci'],
   ['sesi', 'Sesi', 'Nama sesi, jam, hari, status'], ['jamkerja', 'Jam kerja & bukti', 'Jam masuk/pulang, ambang terlambat, batas bukti'], ['libur', 'Hari libur', 'Hari libur dan cuti bersama'], ['status', 'Status', 'Status kehadiran dan kelompok rekap'],
   ['jenis', 'Jenis pelanggaran', 'Atribut/seragam dan disiplin'], ['isian', 'Isian formulir', 'Foto bukti, jam datang, batas ubah'], ['tindak', 'Tindak lanjut', 'Tahap dan batas berulang'],
-  ['kasuskhusus', 'Kasus khusus', 'Kategori dan tahap kasus di luar disiplin harian'], ['spcfg', 'Surat Perintah', 'Jenis SP dan penandatangan bawaan'], ['khusus', 'Sesi insidental & piket', 'Nama dan status yang tersedia'],
+  ['kasuskhusus', 'Kasus khusus', 'Kategori dan tahap kasus di luar disiplin harian'], ['spcfg', 'Agenda & Surat Perintah', 'Jenis agenda dan penandatangan SP bawaan'], ['khusus', 'Sesi insidental & piket', 'Nama dan status yang tersedia'],
   ['surat', 'Surat', 'Templat surat panggilan, BAP, teguran'], ['laporan', 'Laporan', 'Kop dan penandatangan laporan bulanan'], ['notif', 'Notifikasi', 'Notifikasi HP per jenis'],
   ['pengguna', 'Pengguna', 'Akun, peran, kata sandi'], ['log', 'Log aktivitas', 'Siapa melakukan apa']];
 RUTE.atur = (tab) => {
@@ -2118,7 +2126,7 @@ ATUR.kasuskhusus = el => {
 ATUR.jamkerja = el => {
   const J = JSON.parse(JSON.stringify(cfg().JAMKERJA || { hari: [] }));
   const urut = [1, 2, 3, 4, 5, 6, 0];
-  el.innerHTML = `<div class="card" style="display:grid;gap:12px"><h2>Jam kerja resmi</h2><p class="small muted">Patokan menit terlambat (jam masuk) dan pulang cepat (jam pulang). Kosongkan keduanya untuk hari yang bukan hari kerja. Pengawasan insidental memakai jam di Surat Perintah bila ada; piket tidak dihitung menitnya.</p>
+  el.innerHTML = `<div class="card" style="display:grid;gap:12px"><h2>Jam kerja resmi</h2><p class="small muted">Patokan menit terlambat (jam masuk) dan pulang cepat (jam pulang). Kosongkan keduanya untuk hari yang bukan hari kerja. Pengawasan insidental memakai jam di agenda bila ada; piket tidak dihitung menitnya.</p>
       <div class="list">${urut.map(i => { const h = J.hari[i] || {}; return `<div class="peg" style="flex-wrap:wrap;gap:8px"><div class="who" style="min-width:80px"><div class="n">${HARI[i]}</div></div>
         <label class="small">Masuk <input class="inp" type="time" data-h="${i}" data-k="masuk" value="${esc(h.masuk || '')}" style="width:auto;display:inline-block"></label>
         <label class="small">Pulang <input class="inp" type="time" data-h="${i}" data-k="pulang" value="${esc(h.pulang || '')}" style="width:auto;display:inline-block"></label></div>`; }).join('')}</div></div>
@@ -2136,19 +2144,19 @@ ATUR.jamkerja = el => {
 };
 ATUR.spcfg = el => {
   const SC = JSON.parse(JSON.stringify(cfg().SPCFG || { jenis: [] }));
-  el.innerHTML = `<div id="spJ"></div><div class="card mt16" style="display:grid;gap:12px"><h2>Penandatangan bawaan</h2><p class="small muted">Terisi otomatis saat mencatat SP baru; tetap bisa diubah per SP.</p>
+  el.innerHTML = `<div id="spJ"></div><div class="card mt16" style="display:grid;gap:12px"><h2>Penandatangan SP bawaan</h2><p class="small muted">Terisi otomatis saat agenda dicentang "Ada Surat Perintah"; tetap bisa diubah per agenda.</p>
     <div><label class="lbl" for="sbN">Nama</label><input class="inp" id="sbN" maxlength="120" value="${esc(SC.ttdNama)}"></div>
     <div><label class="lbl" for="sbJ">Jabatan</label><input class="inp" id="sbJ" maxlength="160" value="${esc(SC.ttdJabatan)}"></div>
     <div class="row"><button class="btn" id="sbOk">Simpan penandatangan</button></div></div>`;
-  editorDaftar($('#spJ', el), { kunci: 'SPCFG', items: SC.jenis, ket: 'Peran menentukan alurnya: "Petugas PTI yang ditugaskan" = nama di SP adalah pengawas; "Diawasi PTI" = nama di SP diawasi lewat sesi Insidental; "Pegawai yang ditindak" = bisa ditautkan ke kasus.',
-    fields: [{ k: 'label', label: 'Nama jenis', max: 80 }, { k: 'peran', label: 'Peran', type: 'select', options: [['pengawas', 'Petugas PTI yang ditugaskan'], ['diawasi', 'Diawasi PTI'], ['tindak', 'Pegawai yang ditindak']] }, { k: 'aktif', label: 'Aktif', type: 'check' }],
-    baru: { peran: 'diawasi' }, keluar: items => Object.assign({}, SC, { jenis: items }) });
+  editorDaftar($('#spJ', el), { kunci: 'SPCFG', items: SC.jenis, ket: 'Peran menentukan alurnya: "Petugas PTI yang ditugaskan" = nama di agenda adalah pengawas; "Diawasi PTI" = nama di agenda diawasi lewat sesi Insidental (wajib diisi); "Pegawai yang ditindak" = bisa ditautkan ke kasus; "Rapat / kegiatan lain" = tanpa pengawasan, peserta opsional.',
+    fields: [{ k: 'label', label: 'Nama jenis', max: 80 }, { k: 'peran', label: 'Peran', type: 'select', options: [['pengawas', 'Petugas PTI yang ditugaskan'], ['diawasi', 'Diawasi PTI'], ['tindak', 'Pegawai yang ditindak'], ['lain', 'Rapat / kegiatan lain']] }, { k: 'aktif', label: 'Aktif', type: 'check' }],
+    baru: { peran: 'lain' }, keluar: items => Object.assign({}, SC, { jenis: items }) });
   $('#sbOk', el).onclick = () => simpanCfg('SPCFG', Object.assign({}, SC, { ttdNama: $('#sbN', el).value, ttdJabatan: $('#sbJ', el).value }), $('#sbOk', el));
 };
 ATUR.khusus = el => {
   const C = cfg(), I = Object.assign({}, C.INSIDENTAL), P = Object.assign({}, C.PIKET);
   const cek = (pre, pilih) => (C.STATUS || []).map(x => `<label class="cek"><input type="checkbox" data-${pre}="${esc(x.id)}"${(pilih || []).includes(x.id) ? ' checked' : ''}> ${esc(x.label)}</label>`).join('');
-  el.innerHTML = `<div class="card" style="display:grid;gap:12px"><h2>Sesi insidental</h2><p class="small muted">Untuk mengawasi pelaksanaan Surat Perintah atau kegiatan di luar jadwal rutin.</p>
+  el.innerHTML = `<div class="card" style="display:grid;gap:12px"><h2>Sesi insidental</h2><p class="small muted">Untuk mengawasi pelaksanaan agenda (dengan atau tanpa Surat Perintah) atau kegiatan di luar jadwal rutin.</p>
       <div><label class="lbl" for="kiN">Nama sesi</label><input class="inp" id="kiN" maxlength="40" value="${esc(I.nama)}"></div>
       <div><span class="lbl">Status yang tersedia</span><div class="ctrl">${cek('i', I.status)}</div></div>
       <div class="row"><button class="btn" id="kiOk">Simpan</button></div></div>
@@ -2359,7 +2367,7 @@ ATUR.pengguna = async el => {
     const peg = S.D.pegawai.filter(p => p.aktif);
     const box = modal(`<h2>${baru ? 'Tambah akun' : 'Ubah akun'}</h2><div style="display:grid;gap:12px" class="mt12">
       <div><label class="lbl" for="uPeg">${baru ? 'Ambil dari Data pegawai (opsional)' : 'Tertaut ke Data pegawai'}</label><select class="inp" id="uPeg"><option value="">${baru ? '— ketik manual —' : '— tidak tertaut —'}</option>${peg.map(p => `<option value="${esc(p.id)}"${u.idPegawai === p.id ? ' selected' : ''}>${esc(p.nama)} · ${esc(bidangNama(p.bidang))}</option>`).join('')}</select>
-        <p class="xs muted mt4">Dipakai untuk halaman "Tugas saya" (Surat Perintah yang mencantumkan nama pegawai ini).</p></div>
+        <p class="xs muted mt4">Dipakai untuk halaman "Tugas saya" (agenda yang mencantumkan nama pegawai ini).</p></div>
       <div><label class="lbl" for="uUser">Username</label><input class="inp" id="uUser" value="${esc(u.username)}" ${baru ? '' : 'disabled'} autocapitalize="off" maxlength="40"></div>
       <div><label class="lbl" for="uNama">Nama</label><input class="inp" id="uNama" value="${esc(u.nama)}" maxlength="100"></div>
       <div><label class="lbl" for="uJab">Jabatan</label><input class="inp" id="uJab" value="${esc(u.jabatan)}" maxlength="100"></div>
