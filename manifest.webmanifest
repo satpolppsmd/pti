@@ -1,0 +1,16 @@
+{
+  "name": "PTI Satpol PP Kab. Sumedang",
+  "short_name": "PTI",
+  "description": "Pengawasan kehadiran dan disiplin pegawai",
+  "start_url": "./#beranda",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14232b",
+  "theme_color": "#14232b",
+  "lang": "id",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
